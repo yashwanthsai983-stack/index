@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Yaswanth Sai Ponnada — IT Infrastructure & Data Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=JetBrains+Mono:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0e0c;
+    --bg-2: #131512;
+    --ink: #ece8df;
+    --ink-dim: #8a8579;
+    --ink-faint: #4a4a44;
+    --accent: #c8ff3d;
+    --accent-2: #ff6b35;
+    --rule: #2a2a26;
+    --rule-bright: #3d3d36;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.9 0 0 0 0 0.85 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    mix-blend-mode: overlay;
+    z-index: 1000;
+  }
+
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .serif { font-family: 'Fraunces', serif; }
+
+  /* ========== NAV ========== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.25rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(20px) saturate(160%);
+    background: rgba(13, 14, 12, 0.7);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .nav-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .nav-logo::before {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.85); }
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-links a .num {
+    color: var(--accent);
+    margin-right: 0.4rem;
+  }
+
+  /* ========== HERO ========== */
+  .hero {
+    min-height: 100vh;
+    padding: 8rem 2.5rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: end;
+    position: relative;
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 80px 80px;
+    opacity: 0.25;
+    mask-image: radial-gradient(ellipse at 70% 30%, black 0%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse at 70% 30%, black 0%, transparent 70%);
+  }
+
+  .hero-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .hero-meta::before {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(3.2rem, 7vw, 6.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 .italic {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--accent);
+  }
+
+  .hero h1 .underline {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+    text-decoration-color: var(--ink-faint);
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--ink-dim);
+    max-width: 36ch;
+    line-height: 1.55;
+  }
+
+  .hero-right {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    position: relative;
+  }
+
+  .status-card {
+    border: 1px solid var(--rule);
+    background: linear-gradient(135deg, rgba(200, 255, 61, 0.02), transparent);
+    padding: 1.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.85;
+    position: relative;
+  }
+
+  .status-card::before {
+    content: '◆';
+    position: absolute;
+    top: -8px; left: -8px;
+    color: var(--accent);
+    background: var(--bg);
+    padding: 0 4px;
+    font-size: 0.8rem;
+  }
+
+  .status-row {
+    display: flex;
+    justify-content: space-between;
+    color: var(--ink-dim);
+  }
+
+  .status-row .val { color: var(--ink); }
+  .status-row .val.green { color: var(--accent); }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stat {
+    padding: 1.25rem 1rem;
+    border-right: 1px solid var(--rule);
+  }
+  .stat:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 2.5rem;
+    line-height: 1;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .stat-num sup {
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-left: 0.15rem;
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-top: 0.5rem;
+  }
+
+  /* Scrolling marquee divider */
+  .marquee {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 1.1rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+    background: var(--bg-2);
+  }
+
+  .marquee-track {
+    display: inline-block;
+    animation: scroll 40s linear infinite;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+
+  .marquee-track span {
+    margin: 0 2.5rem;
+  }
+  .marquee-track .dot { color: var(--accent); }
+
+  @keyframes scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ========== SECTIONS ========== */
+  section {
+    padding: 7rem 2.5rem;
+    position: relative;
+  }
+
+  .section-head {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 3rem;
+    margin-bottom: 4.5rem;
+    align-items: end;
+  }
+
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-num::before {
+    content: '';
+    width: 50px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+
+  .section-title .italic { font-style: italic; color: var(--ink-dim); }
+
+  /* ========== ABOUT ========== */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 5rem;
+  }
+
+  .about-text p {
+    font-family: 'Fraunces', serif;
+    font-size: 1.45rem;
+    line-height: 1.5;
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+    color: var(--ink);
+  }
+
+  .about-text p .accent {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .about-side {
+    border-left: 1px solid var(--rule);
+    padding-left: 2.5rem;
+  }
+
+  .info-block {
+    margin-bottom: 2.2rem;
+  }
+  .info-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 0.45rem;
+  }
+  .info-value {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 0.98rem;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .info-value a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+  .info-value a:hover { border-color: var(--accent); }
+
+  /* ========== EXPERIENCE ========== */
+  .exp-item {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    gap: 3rem;
+    padding: 3rem 0;
+    border-top: 1px solid var(--rule);
+    transition: padding-left 0.5s ease;
+    position: relative;
+  }
+  .exp-item:hover { padding-left: 1.5rem; }
+  .exp-item:hover::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    top: 3rem;
+    color: var(--accent);
+    font-size: 1.2rem;
+  }
+  .exp-item:last-child { border-bottom: 1px solid var(--rule); }
+
+  .exp-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+
+  .exp-current {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    background: var(--accent);
+    color: var(--bg);
+    border-radius: 2px;
+    font-size: 0.62rem;
+    margin-top: 0.5rem;
+  }
+
+  .exp-role {
+    font-family: 'Fraunces', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.015em;
+  }
+
+  .exp-company {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .exp-bullets {
+    list-style: none;
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .exp-bullets li {
+    font-size: 0.97rem;
+    color: var(--ink-dim);
+    line-height: 1.6;
+    padding-left: 1.5rem;
+    position: relative;
+  }
+
+  .exp-bullets li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  /* ========== SKILLS ========== */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+    border: 1px solid var(--rule);
+  }
+
+  .skill-cat {
+    padding: 2rem;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s;
+  }
+
+  .skill-cat:hover {
+    background: rgba(200, 255, 61, 0.03);
+  }
+
+  .skill-cat:nth-child(2n) { border-right: none; }
+  .skill-cat:nth-last-child(-n+2) { border-bottom: none; }
+
+  .skill-cat-num {
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+  }
+
+  .skill-cat-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 1.2rem;
+    letter-spacing: -0.01em;
+  }
+  .skill-cat-title .italic { font-style: italic; color: var(--accent); }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .skill-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.35rem 0.7rem;
+    background: var(--bg-2);
+    border: 1px solid var(--rule);
+    color: var(--ink-dim);
+    letter-spacing: 0.02em;
+    transition: all 0.25s;
+  }
+
+  .skill-tag:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(200, 255, 61, 0.05);
+  }
+
+  /* ========== EDUCATION ========== */
+  .edu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  .edu-card {
+    border: 1px solid var(--rule);
+    padding: 2.5rem;
+    position: relative;
+    transition: border-color 0.3s;
+  }
+  .edu-card:hover { border-color: var(--accent); }
+
+  .edu-card::after {
+    content: '';
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    width: 10px; height: 10px;
+    border-top: 1px solid var(--ink-dim);
+    border-right: 1px solid var(--ink-dim);
+  }
+
+  .edu-year {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+  }
+
+  .edu-degree {
+    font-family: 'Fraunces', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    line-height: 1.25;
+    margin-bottom: 0.6rem;
+    letter-spacing: -0.01em;
+  }
+
+  .edu-school {
+    color: var(--ink-dim);
+    font-size: 0.92rem;
+  }
+
+  /* ========== CONTACT ========== */
+  .contact {
+    padding: 8rem 2.5rem;
+    text-align: left;
+    position: relative;
+    border-top: 1px solid var(--rule);
+  }
+
+  .contact-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .contact-label::before {
+    content: '';
+    width: 50px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .contact h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    margin-bottom: 2.5rem;
+  }
+  .contact h2 .italic { font-style: italic; }
+  .contact h2 a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+    margin-top: 4rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* ========== FOOTER ========== */
+  footer {
+    padding: 2rem 2.5rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--ink-dim);
+    letter-spacing: 0.08em;
+  }
+
+  footer .live::before {
+    content: '●';
+    color: var(--accent);
+    margin-right: 0.5rem;
+    animation: pulse 2s infinite;
+  }
+
+  /* Reveal animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-links { display: none; }
+    section { padding: 4.5rem 1.25rem; }
+    .hero { padding: 7rem 1.25rem 3rem; grid-template-columns: 1fr; gap: 3rem; }
+    .section-head { grid-template-columns: 1fr; gap: 1rem; margin-bottom: 3rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .about-side { border-left: none; border-top: 1px solid var(--rule); padding-left: 0; padding-top: 2rem; }
+    .exp-item { grid-template-columns: 1fr; gap: 1rem; padding: 2.5rem 0; }
+    .skills-grid { grid-template-columns: 1fr; }
+    .skill-cat { border-right: none !important; }
+    .skill-cat:nth-last-child(2) { border-bottom: 1px solid var(--rule); }
+    .edu-grid { grid-template-columns: 1fr; }
+    .contact { padding: 5rem 1.25rem; }
+    .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .hero-stats { grid-template-columns: 1fr; }
+    .stat { border-right: none; border-bottom: 1px solid var(--rule); }
+    .stat:last-child { border-bottom: none; }
+    footer { flex-direction: column; gap: 0.6rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">YSP / Available</div>
+  <ul class="nav-links">
+    <li><a href="#about"><span class="num">01</span>About</a></li>
+    <li><a href="#experience"><span class="num">02</span>Work</a></li>
+    <li><a href="#skills"><span class="num">03</span>Stack</a></li>
+    <li><a href="#education"><span class="num">04</span>Studies</a></li>
+    <li><a href="#contact"><span class="num">05</span>Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-left">
+    <div class="hero-meta">Yaswanth Sai Ponnada / Greensboro, NC</div>
+    <h1>
+      I keep<br/>
+      the <span class="italic">infra-<br/>structure</span><br/>
+      <span class="underline">running.</span>
+    </h1>
+    <p class="hero-sub">
+      IT support engineer building toward data center operations — hardware diagnostics, system deployment, and incident response across enterprise environments.
+    </p>
+  </div>
+
+  <div class="hero-right">
+    <div class="status-card">
+      <div class="status-row"><span>// STATUS</span><span class="val green">OPERATIONAL</span></div>
+      <div class="status-row"><span>// ROLE</span><span class="val">IT &middot; Data Center</span></div>
+      <div class="status-row"><span>// LOCATION</span><span class="val">Greensboro, NC</span></div>
+      <div class="status-row"><span>// AVAILABILITY</span><span class="val green">OPEN TO WORK</span></div>
+      <div class="status-row"><span>// UPTIME</span><span class="val">99.97%</span></div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">3<sup>+</sup></div>
+        <div class="stat-label">Years Support</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">2k<sup>+</sup></div>
+        <div class="stat-label">Tickets Resolved</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">M.S.</div>
+        <div class="stat-label">IT & Mgmt</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>Hardware Diagnostics</span><span class="dot">◆</span>
+    <span>System Deployment</span><span class="dot">◆</span>
+    <span>Active Directory</span><span class="dot">◆</span>
+    <span>SCCM Imaging</span><span class="dot">◆</span>
+    <span>ServiceNow</span><span class="dot">◆</span>
+    <span>Rack &amp; Stack</span><span class="dot">◆</span>
+    <span>Incident Response</span><span class="dot">◆</span>
+    <span>Network Support</span><span class="dot">◆</span>
+    <span>Hardware Diagnostics</span><span class="dot">◆</span>
+    <span>System Deployment</span><span class="dot">◆</span>
+    <span>Active Directory</span><span class="dot">◆</span>
+    <span>SCCM Imaging</span><span class="dot">◆</span>
+    <span>ServiceNow</span><span class="dot">◆</span>
+    <span>Rack &amp; Stack</span><span class="dot">◆</span>
+    <span>Incident Response</span><span class="dot">◆</span>
+    <span>Network Support</span><span class="dot">◆</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about" class="reveal">
+  <div class="section-head">
+    <div class="section-num">01 / About</div>
+    <h2 class="section-title">Operations is a <span class="italic">craft.</span></h2>
+  </div>
+
+  <div class="about-grid">
+    <div class="about-text">
+      <p>
+        I'm an IT professional focused on the <span class="accent">unglamorous, essential work</span> of keeping systems online — hardware troubleshooting, deployment at scale, and incident response that respects the SLA.
+      </p>
+      <p>
+        With a Master's in IT &amp; Management and hands-on experience supporting enterprise environments, I'm moving toward data center operations: where the stakes are real and the work is measurable in uptime.
+      </p>
+    </div>
+
+    <div class="about-side">
+      <div class="info-block">
+        <div class="info-label">// Email</div>
+        <div class="info-value"><a href="mailto:yashwanthsai983@gmail.com">yashwanthsai983@gmail.com</a></div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">// Phone</div>
+        <div class="info-value">+1 (919) 819-9422</div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">// Based In</div>
+        <div class="info-value">Greensboro, North Carolina &middot; 27403</div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">// Open To</div>
+        <div class="info-value">Data Center Tech &middot; IT Support &middot; Infrastructure</div>
+      </div>
+      <div class="info-block">
+        <div class="info-label">// Authorization</div>
+        <div class="info-value">U.S. work authorized</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience" class="reveal">
+  <div class="section-head">
+    <div class="section-num">02 / Experience</div>
+    <h2 class="section-title">Where I've <span class="italic">shipped.</span></h2>
+  </div>
+
+  <div class="exp-list">
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-date">JUL 2023 — MAR 2025</div>
+        <div class="exp-current">RECENT</div>
+      </div>
+      <div class="exp-body">
+        <div class="exp-role">Desktop Support Technician</div>
+        <div class="exp-company">Tribis, Inc.</div>
+        <ul class="exp-bullets">
+          <li>Diagnosed and resolved hardware, OS, and network connectivity issues for enterprise users — minimizing downtime and maintaining service availability.</li>
+          <li>Used Active Directory and Microsoft SCCM to image and deploy systems at scale across campus devices; supported large-scale workstation deployments.</li>
+          <li>Executed hands-on hardware upgrades — RAM, storage, GPUs — significantly reducing device backlog and improving system performance.</li>
+          <li>Managed incidents and service requests through ServiceNow with full SLA adherence and clean documentation; processed work orders via Dell and Apple vendor punchouts.</li>
+          <li>Troubleshot LAN, VPN, and wireless connectivity; coordinated warranty repairs and escalated unresolved cases to third-party vendors.</li>
+          <li>Authored technical documentation for imaging procedures and internal hardware standards, contributing to team knowledge and onboarding resources.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <div class="exp-date">JAN 2020 — DEC 2021</div>
+      </div>
+      <div class="exp-body">
+        <div class="exp-role">Student Technology Support Technician</div>
+        <div class="exp-company">Gitam University &middot; Vizag, India</div>
+        <ul class="exp-bullets">
+          <li>Set up and maintained teaching and research computer labs — installation, configuration, and functionality of lab systems and academic software.</li>
+          <li>Provided daily technical support to faculty, staff, and students; troubleshot printers, network connectivity, OS, and application software.</li>
+          <li>Performed software installations, system upgrades, and patch testing; deployed and maintained OS images for instructional workstations.</li>
+          <li>Logged and resolved technical issues via internal ticketing; maintained inventory of lab equipment, IT assets, and software licenses.</li>
+          <li>Conducted preventive maintenance and built fallback procedures to reduce downtime during system failures.</li>
+          <li>Created technical documentation — setup procedures, manuals, user guides — to support operational consistency.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="reveal">
+  <div class="section-head">
+    <div class="section-num">03 / Toolkit</div>
+    <h2 class="section-title">The <span class="italic">stack</span> I run on.</h2>
+  </div>
+
+  <div class="skills-grid">
+    <div class="skill-cat">
+      <div class="skill-cat-num">/01</div>
+      <div class="skill-cat-title">Operating <span class="italic">Systems</span></div>
+      <div class="skill-tags">
+        <span class="skill-tag">Windows</span>
+        <span class="skill-tag">macOS</span>
+        <span class="skill-tag">Linux</span>
+      </div>
+    </div>
+
+    <div class="skill-cat">
+      <div class="skill-cat-num">/02</div>
+      <div class="skill-cat-title">Support <span class="italic">Tools</span></div>
+      <div class="skill-tags">
+        <span class="skill-tag">Active Directory</span>
+        <span class="skill-tag">Microsoft SCCM</span>
+        <span class="skill-tag">ServiceNow</span>
+        <span class="skill-tag">JIRA</span>
+        <span class="skill-tag">TeamViewer</span>
+      </div>
+    </div>
+
+    <div class="skill-cat">
+      <div class="skill-cat-num">/03</div>
+      <div class="skill-cat-title">Hardware <span class="italic">&amp; Infra</span></div>
+      <div class="skill-tags">
+        <span class="skill-tag">PC Imaging &amp; Deployment</span>
+        <span class="skill-tag">Server Diagnostics</span>
+        <span class="skill-tag">Component Replacement</span>
+        <span class="skill-tag">RAM / SSD / HDD</span>
+        <span class="skill-tag">Rack &amp; Stack</span>
+        <span class="skill-tag">Cable Management</span>
+        <span class="skill-tag">Peripherals</span>
+      </div>
+    </div>
+
+    <div class="skill-cat">
+      <div class="skill-cat-num">/04</div>
+      <div class="skill-cat-title">Networking <span class="italic">&amp; Response</span></div>
+      <div class="skill-tags">
+        <span class="skill-tag">LAN</span>
+        <span class="skill-tag">Switches &amp; Routers</span>
+        <span class="skill-tag">VPN</span>
+        <span class="skill-tag">Wireless</span>
+        <span class="skill-tag">Incident Response</span>
+        <span class="skill-tag">Escalation</span>
+      </div>
+    </div>
+
+    <div class="skill-cat">
+      <div class="skill-cat-num">/05</div>
+      <div class="skill-cat-title">Asset <span class="italic">Management</span></div>
+      <div class="skill-tags">
+        <span class="skill-tag">Inventory Tracking</span>
+        <span class="skill-tag">Lifecycle Management</span>
+        <span class="skill-tag">Asset Tagging</span>
+        <span class="skill-tag">License Tracking</span>
+        <span class="skill-tag">OS Patching</span>
+      </div>
+    </div>
+
+    <div class="skill-cat">
+      <div class="skill-cat-num">/06</div>
+      <div class="skill-cat-title">Office <span class="italic">&amp; Docs</span></div>
+      <div class="skill-tags">
+        <span class="skill-tag">Microsoft 365</span>
+        <span class="skill-tag">Outlook</span>
+        <span class="skill-tag">Teams</span>
+        <span class="skill-tag">Excel</span>
+        <span class="skill-tag">Technical Documentation</span>
+        <span class="skill-tag">SOPs</span>
+        <span class="skill-tag">Knowledge Base</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education" class="reveal">
+  <div class="section-head">
+    <div class="section-num">04 / Education</div>
+    <h2 class="section-title">Where I <span class="italic">studied.</span></h2>
+  </div>
+
+  <div class="edu-grid">
+    <div class="edu-card">
+      <div class="edu-year">CLASS OF 2023</div>
+      <div class="edu-degree">M.S. Information Technology &amp; Management</div>
+      <div class="edu-school">The University of North Carolina at Greensboro</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-year">CLASS OF 2021</div>
+      <div class="edu-degree">B.Tech Mechanical Engineering</div>
+      <div class="edu-school">Gitam University &middot; India</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact reveal">
+  <div class="contact-label">05 / Get in touch</div>
+  <h2>
+    Got a server room?<br/>
+    Let's <span class="italic">talk</span> —<br/>
+    <a href="mailto:yashwanthsai983@gmail.com">yashwanthsai983@<wbr/>gmail.com</a>
+  </h2>
+
+  <div class="contact-grid">
+    <div class="info-block">
+      <div class="info-label">// Email</div>
+      <div class="info-value"><a href="mailto:yashwanthsai983@gmail.com">yashwanthsai983@gmail.com</a></div>
+    </div>
+    <div class="info-block">
+      <div class="info-label">// Phone</div>
+      <div class="info-value"><a href="tel:+19198199422">+1 (919) 819-9422</a></div>
+    </div>
+    <div class="info-block">
+      <div class="info-label">// Location</div>
+      <div class="info-value">Greensboro, NC, 27403</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="live">YSP — Currently operational</div>
+  <div>© 2026 Yaswanth Sai Ponnada. Built with care.</div>
+</footer>
+
+<script>
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => obs.observe(r));
+
+  // Live clock in status (optional flourish)
+  // (Kept minimal — already a clean static status card)
+</script>
+
+</body>
+</html>
